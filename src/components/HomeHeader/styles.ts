@@ -20,5 +20,11 @@ export const styles = StyleSheet.create({
         fontFamily: fontFamily.medium,
         fontSize: 32,
         color: colors.white
+    },
+    summary: {
+        width: '100%',
+        gap: 12,
+        flexDirection: "row",
+        justifyContent: "space-between"
     }
 })
