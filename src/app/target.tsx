@@ -4,7 +4,7 @@ import { Button, Text, View } from "react-native";
 
 export default function Target() {
     return (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.black }}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white }}>
             <Text style={{ color: colors.white }}>Tela target</Text>
             <Button
                 title='Voltar'

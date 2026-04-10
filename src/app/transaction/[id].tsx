@@ -7,7 +7,7 @@ export default function Transaction() {
     const params = useLocalSearchParams<{ id: string }>()
 
     return (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.black, gap: 12, }}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white, gap: 12, }}>
             <Text style={{ color: colors.white }}>Tela transaction ID: {params.id}</Text>
 
             <Button
