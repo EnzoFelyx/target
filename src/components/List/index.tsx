@@ -17,7 +17,7 @@ export function List<T>({ title, emptyMessage, containerStyle, data, renderItem,
             <FlatList
                 data={data}
                 renderItem={renderItem}
-                ItemSeparatorComponent={() => <Separator color={colors.gray[200]} />}
+                ItemSeparatorComponent={() => <Separator color={colors.gray[100]} />}
                 contentContainerStyle={styles.listContent}
                 showsVerticalScrollIndicator={false}
                 ListEmptyComponent={() => (

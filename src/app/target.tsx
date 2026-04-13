@@ -21,7 +21,7 @@ export default function Target() {
 
             <View style={{ marginTop: 32, gap: 24 }}>
                 <Input label="Nome da meta" placeholder="Ex: Viagem para praia, Apple Watch" />
-                <CurrencyInput label="Valor alvo" value={24000.23} placeholder="Ex: Viagem para praia, Apple Watch" />
+                <CurrencyInput label="Valor alvo (R$)" value={24000.23} placeholder="Ex: Viagem para praia, Apple Watch" />
                 
                 <Button title="Salvar" />
             </View>
