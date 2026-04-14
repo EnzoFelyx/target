@@ -6,6 +6,15 @@ export type TransactionCreateProps = {
     observation?: string
 }
 
+export type TransactionResponseProps = {
+    id: number
+    target_id: number
+    amount: number
+    observation: string
+    created_at: Date
+    updated_at: Date
+}
+
 export function useTransactions() {
 
     const database = useSQLiteContext()
@@ -24,7 +33,22 @@ export function useTransactions() {
         })
     }
 
+    function listByTargetId(id: number) {
+        return database.getAllAsync<TransactionResponseProps>(`
+            SELECT id, target_id, amount, observation, created_at, updated_at
+            FROM transactions
+            WHERE target_id = ${id}
+            ORDER BY created_at DESC
+            `)
+    }
+
+    async function removeTargetId(id: number) {
+        await database.runAsync("DELETE FROM transactions WHERE id = ?", id)
+    }
+
     return {
-        createTransaction
+        createTransaction,
+        listByTargetId,
+        removeTargetId
     }
 }

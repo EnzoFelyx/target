@@ -32,7 +32,7 @@ export function Transaction({ data, onRemove }: Props) {
                 </Text>
             </View>
 
-            <TouchableOpacity activeOpacity={0.8} onPress={onRemove}>
+            <TouchableOpacity activeOpacity={0.8} onPress={onRemove} style={{ padding: 4 }}>
                 <MaterialIcons name="close" size={18} color={colors.gray[500]} />
             </TouchableOpacity>
         </View>

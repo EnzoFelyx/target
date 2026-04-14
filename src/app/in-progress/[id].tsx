@@ -9,33 +9,11 @@ import { Alert, View } from "react-native";
 import { Button } from "@/components/Button";
 import { Loading } from "@/components/Loading";
 import { useTargetDatabase } from "@/database/useTargetDatabase";
+import { useTransactions } from "@/database/useTransactions";
 import { numberToCurrency } from "@/utils/numberToCurrency";
 import { TransactionTypes } from "@/utils/TransactionTypes";
+import dayjs from "dayjs";
 import { useCallback, useState } from "react";
-
-const transactions: TransctionProps[] = [
-    {
-        id: "1",
-        value: "R$ 1.500,00",
-        date: "10/06/25",
-        description: "Salário",
-        type: TransactionTypes.INPUT
-    },
-    {
-        id: "2",
-        value: "R$ 200,00",
-        date: "12/06/25",
-        description: "Conta de luz",
-        type: TransactionTypes.OUTPUT
-    },
-    {
-        id: "3",
-        value: "R$ 300,00",
-        date: "15/06/25",
-        description: "Freelance",
-        type: TransactionTypes.INPUT
-    }
-]
 
 export default function InProgress() {
 
@@ -46,13 +24,17 @@ export default function InProgress() {
         percentage: 0,
     })
 
+    const { listByTargetId, removeTargetId } = useTransactions()
+
+    const [transactions, setTransactions] = useState<TransctionProps[]>([])
+
     const [isFetching, setIsFetching] = useState(true)
 
     const params = useLocalSearchParams<{ id: string }>()
 
     const { showTarget } = useTargetDatabase()
 
-    async function fetchDetails() {
+    async function fetchTargetDetails() {
         try {
             const response = await showTarget(Number(params.id))
             if (!response) {
@@ -71,11 +53,48 @@ export default function InProgress() {
         }
     }
 
-    async function fetchData() {
-        const fetchDetailsPromise = fetchDetails()
+    async function fetchTransitions() {
+        try {
+            const response = await listByTargetId(Number(params.id))
+            setTransactions(response.map((item) => ({
+                id: String(item.id),
+                value: numberToCurrency(item.amount),
+                date: dayjs(item.created_at).format("DD/MM/YYYY [ás] HH:mm"),
+                description: item.observation,
+                type: item.amount < 0 ? TransactionTypes.OUTPUT : TransactionTypes.INPUT
+            }))
+            )
 
-        await Promise.all([fetchDetailsPromise])
+        } catch (error) {
+            Alert.alert("Error", "Não foi possível carregar as transações")
+            console.log(error)
+        }
+    }
+
+    async function fetchData() {
+        const fetchDetailsPromise = fetchTargetDetails()
+        const fetchTransitionsPromise = fetchTransitions()
+
+        await Promise.all([fetchDetailsPromise, fetchTransitionsPromise])
         setIsFetching(false)
+    }
+
+    function handleTransactionRemove(id: string) {
+        Alert.alert("Remover", "Deseja realmente remover essa transação?", [
+            { text: "Cancelar", style: "cancel" },
+            { text: "Sim", onPress: () => transactionRemove(id) },
+        ])
+    }
+
+    async function transactionRemove(id: string) {
+        try {
+            await removeTargetId(Number(id))
+            fetchData()
+            Alert.alert("Sucesso", "Transação removida com sucesso")
+        } catch (error) {
+            Alert.alert("Error", "Não foi possível remover a transação.")
+            console.log(error)
+        }
     }
 
     useFocusEffect(
@@ -101,7 +120,7 @@ export default function InProgress() {
             <List
                 title="Transações"
                 data={transactions}
-                renderItem={({ item }) => <Transaction data={item} onRemove={() => { }} />}
+                renderItem={({ item }) => <Transaction data={item} onRemove={() => handleTransactionRemove(item.id)} />}
                 emptyMessage="Nenhuma transação. Toque em nova transação para guardar seu primeiro dinheiro aqui."
             />
 
