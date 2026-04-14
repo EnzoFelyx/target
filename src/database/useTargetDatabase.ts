@@ -5,6 +5,11 @@ export type TargetCreateProps = {
     amount: number
 }
 
+export type TargetUpdateProps = TargetCreateProps & {
+   id: number
+}
+
+
 export type TargetResponseProps = {
     id: number
     name: string
@@ -15,11 +20,11 @@ export type TargetResponseProps = {
     updated_at: Date
 }
 
-export async function useTargetDatabase() {
+export function useTargetDatabase() {
 
     const database = useSQLiteContext();
 
-    async function create(data: TargetCreateProps) {
+    async function createTarget(data: TargetCreateProps) {
         const statement = await database.prepareAsync("INSERT INTO targets (name, amount) VALUES ($name, $amount)");
 
         statement.executeAsync({
@@ -45,9 +50,41 @@ export async function useTargetDatabase() {
             `)
     }
 
+    function showTarget(id: number) {
+        return database.getFirstAsync<TargetResponseProps>(`
+            SELECT
+                targets.id,
+                targets.name,
+                targets.amount,
+                COALESCE (SUM(transactions.amount), 0) AS current,
+                COALESCE ((SUM(transactions.amount) / targets.amount) * 100, 0) AS percentage,
+                targets.created_at,
+                targets.updated_at
+            FROM targets
+            LEFT JOIN transactions ON targets.id = transactions.target_id
+            WHERE targets.id = ${id}
+        `)
+    }
+
+    async function updateTarget(data: TargetUpdateProps) {
+        const statement = await database.prepareAsync(`
+            UPDATE targets
+            SET name = $name, amount = $amount, updated_at = CURRENT_TIMESTAMP
+            WHERE id = $id
+        `)
+
+        statement.executeAsync({
+            $id: data.id,
+            $name: data.name,
+            $amount: data.amount,
+        })
+    }
+
     return {
-        create,
-        listBySavedValue
+        showTarget,
+        createTarget,
+        listBySavedValue,
+        updateTarget,
     }
 
 

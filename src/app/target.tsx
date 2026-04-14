@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { useTargetDatabase } from "@/database/useTargetDatabase";
 import { colors } from "@/theme/colors";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 
 export default function Target() {
@@ -15,7 +15,7 @@ export default function Target() {
     const [amount, setAmount] = useState<number | null>(0);
 
     const params = useLocalSearchParams<{ id: string }>();
-    const targetDatabase  = useTargetDatabase();
+    const { createTarget, showTarget, updateTarget } = useTargetDatabase();
 
     function handleSave() {
         if (!name.trim() || amount === null || amount <= 0) {
@@ -25,7 +25,7 @@ export default function Target() {
         setIsProcessing(true);
 
         if (params.id) {
-            //update
+            update()
         }
         else {
             creatNewMeta()
@@ -34,7 +34,7 @@ export default function Target() {
 
     async function creatNewMeta() {
         try {
-            await (await targetDatabase).create({
+            await createTarget({
                 name,
                 amount: amount || 0,
             });
@@ -50,6 +50,43 @@ export default function Target() {
             setIsProcessing(false);
         }
     }
+
+    async function update() {
+        try {
+            await updateTarget({
+                id: Number(params.id),
+                name,
+                amount: amount || 0,
+            });
+            Alert.alert("Sucesso!", "Meta atualizada com sucesso!", [
+                {
+                    text: "OK",
+                    onPress: () => router.back()
+                }
+            ]);
+        } catch (error) {
+            Alert.alert("Erro", "Não foi possível atualizar a meta. Tente novamente.");
+            console.log(error)
+            setIsProcessing(false);
+        }
+    }
+
+    async function fetchDetails(id: number) {
+        try {
+            const response = await showTarget(id);
+            setName(response?.name || "");
+            setAmount(response?.amount || 0);
+        } catch (error) {
+            Alert.alert("Erro", "Não foi possível carregar os detalhes da meta. Tente novamente.");
+            console.log(error)
+        }
+    }
+
+    useEffect(() => {
+        if (params.id) {
+            fetchDetails(Number(params.id));
+        }
+    }, [params.id])
 
     return (
         <View style={{ flex: 1, padding: 24, backgroundColor: colors.white }}>

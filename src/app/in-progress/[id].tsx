@@ -3,17 +3,15 @@ import { PageHeader } from "@/components/PageHeader";
 import { Progress } from "@/components/Progress";
 import { Transaction, TransctionProps } from "@/components/Transaction";
 import { colors } from "@/theme/colors";
-import { router, useLocalSearchParams } from "expo-router";
-import { View } from "react-native";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Alert, View } from "react-native";
 
-import { TransactionTypes } from "@/utils/TransactionTypes";
 import { Button } from "@/components/Button";
-
-const Details = {
-    current: "R$ 1.500,00",
-    target: "R$ 5.000,00",
-    percentage: 30
-}
+import { Loading } from "@/components/Loading";
+import { useTargetDatabase } from "@/database/useTargetDatabase";
+import { numberToCurrency } from "@/utils/numberToCurrency";
+import { TransactionTypes } from "@/utils/TransactionTypes";
+import { useCallback, useState } from "react";
 
 const transactions: TransctionProps[] = [
     {
@@ -41,16 +39,64 @@ const transactions: TransctionProps[] = [
 
 export default function InProgress() {
 
+    const [details, setDetails] = useState({
+        name: "",
+        current: "R$ 0,00",
+        target: "R$ 0,00",
+        percentage: 0,
+    })
+
+    const [isFetching, setIsFetching] = useState(true)
+
     const params = useLocalSearchParams<{ id: string }>()
+
+    const { showTarget } = useTargetDatabase()
+
+    async function fetchDetails() {
+        try {
+            const response = await showTarget(Number(params.id))
+            if (!response) {
+                return Alert.alert("Erro", "Meta não encontrada")
+            }
+            setDetails({
+                name: response.name,
+                target: numberToCurrency(response.amount),
+                current: numberToCurrency(response.current),
+                percentage: response.percentage
+
+            })
+        } catch (error) {
+            Alert.alert("Erro", "Não foi possível carregar os detalhes da meta")
+            console.log(error)
+        }
+    }
+
+    async function fetchData() {
+        const fetchDetailsPromise = fetchDetails()
+
+        await Promise.all([fetchDetailsPromise])
+        setIsFetching(false)
+    }
+
+    useFocusEffect(
+        useCallback(() => {
+            fetchData()
+        }, [])
+    )
+
+    if (isFetching) {
+        return <Loading />
+    }
 
     return (
         <View style={{ flex: 1, backgroundColor: colors.white, padding: 24, gap: 32, }}>
+
             <PageHeader
-                title="Apple Watch"
-                rightButton={{ icon: "edit", onPress: () => { } }}
+                title={details.name}
+                rightButton={{ icon: "edit", onPress: () => router.navigate(`/target?id=${params.id}`) }}
             />
 
-            <Progress data={Details} />
+            <Progress data={details} />
 
             <List
                 title="Transações"

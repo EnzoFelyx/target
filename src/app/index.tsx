@@ -1,8 +1,10 @@
 import { Button } from '@/components/Button';
 import { HomeHeader } from '@/components/HomeHeader';
 import { List } from '@/components/List';
+import { Loading } from '@/components/Loading';
 import { Target, TargetProps } from '@/components/Target';
 import { useTargetDatabase } from '@/database/useTargetDatabase';
+import { numberToCurrency } from '@/utils/numberToCurrency';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { Alert, StatusBar, View } from 'react-native';
@@ -15,20 +17,21 @@ const summary = {
 
 export default function Index() {
 
-    const targetDatabase = useTargetDatabase()
-
+    const [isFetching, setIsFetching] = useState(true)
     const [targets, setTargets] = useState<TargetProps[]>([])
+
+    const { listBySavedValue } = useTargetDatabase()
 
     async function fetchTargets(): Promise<TargetProps[]> {
         try {
-            const response = await (await targetDatabase).listBySavedValue()
+            const response = await listBySavedValue()
 
             return response.map((item) => ({
                 id: String(item.id),
                 name: item.name,
-                current: String(item.current),
+                current: numberToCurrency(item.current),
                 percentage: item.percentage.toFixed(0) + "%",
-                target: String(item.amount)
+                target: numberToCurrency(item.amount)
             }))
 
         } catch (error) {
@@ -41,7 +44,9 @@ export default function Index() {
     async function fetchData() {
         const targetDatePromise = fetchTargets()
         const [targetData] = await Promise.all([targetDatePromise])
+
         setTargets(targetData)
+        setIsFetching(false)
     }
 
     useFocusEffect(
@@ -49,6 +54,10 @@ export default function Index() {
             fetchData()
         }, [])
     )
+
+    if (isFetching) {
+        return (<Loading />)
+    }
 
     return (
         <View style={{ flex: 1 }}>
