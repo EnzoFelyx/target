@@ -15,7 +15,12 @@ export default function Target() {
     const [amount, setAmount] = useState<number | null>(0);
 
     const params = useLocalSearchParams<{ id: string }>();
-    const { createTarget, showTarget, updateTarget } = useTargetDatabase();
+    const {
+        createTarget,
+        showTarget,
+        updateTarget,
+        removeTarget
+    } = useTargetDatabase();
 
     function handleSave() {
         if (!name.trim() || amount === null || amount <= 0) {
@@ -82,6 +87,30 @@ export default function Target() {
         }
     }
 
+    function handleRemove() {
+        if (!params.id) {
+            return
+        }
+        Alert.alert("Remover", "Deseja realmente remover essa meta?", [
+            { text: "Cancelar", style: "cancel" },
+            { text: "Sim", onPress: deleteTarget },
+
+        ])
+    }
+
+    async function deleteTarget() {
+        try {
+            setIsProcessing(true)
+            await removeTarget(Number(params.id))
+            Alert.alert("Meta", "Meta removida!", [
+                { text: "Ok", onPress: () => router.replace("/") }
+            ])
+        } catch (error) {
+            Alert.alert("Error", "Não foi possível remover a meta.")
+            console.log(error)
+        }
+    }
+
     useEffect(() => {
         if (params.id) {
             fetchDetails(Number(params.id));
@@ -94,10 +123,11 @@ export default function Target() {
             <PageHeader
                 title='Meta'
                 subtitle='Economize para alcançar sua meta financeira'
-                rightButton={{
-                    icon: "edit",
-                    onPress: () => console.log("Edit pressed")
-                }}
+                rightButton={params.id ? {
+                    icon: "delete",
+                    onPress: handleRemove
+                } : undefined}
+
             />
 
             <View style={{ marginTop: 32, gap: 24 }}>

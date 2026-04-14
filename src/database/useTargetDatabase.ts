@@ -6,7 +6,7 @@ export type TargetCreateProps = {
 }
 
 export type TargetUpdateProps = TargetCreateProps & {
-   id: number
+    id: number
 }
 
 
@@ -80,11 +80,16 @@ export function useTargetDatabase() {
         })
     }
 
+    async function removeTarget(id: number) {
+        await database.runAsync("DELETE FROM targets WHERE id = ?", id)
+    }
+
     return {
         showTarget,
         createTarget,
         listBySavedValue,
         updateTarget,
+        removeTarget,
     }
 
 
