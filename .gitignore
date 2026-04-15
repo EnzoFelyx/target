@@ -34,3 +34,27 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+
+# Keystores (Android signing)
+*.keystore
+android/app/debug.keystore
+android/app/release.keystore
+
+# Env files (qualquer variante)
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+
+# Editor / IDE
+.vscode/
+.idea/
+
+# Banco de dados local (expo-sqlite dumps, backups)
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs adicionais
+*.log
