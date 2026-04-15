@@ -53,7 +53,7 @@ export default function InProgress() {
         }
     }
 
-    async function fetchTransitions() {
+    async function fetchTransactions() {
         try {
             const response = await listByTargetId(Number(params.id))
             setTransactions(response.map((item) => ({
@@ -73,9 +73,9 @@ export default function InProgress() {
 
     async function fetchData() {
         const fetchDetailsPromise = fetchTargetDetails()
-        const fetchTransitionsPromise = fetchTransitions()
+        const fetchTransactionsPromise = fetchTransactions()
 
-        await Promise.all([fetchDetailsPromise, fetchTransitionsPromise])
+        await Promise.all([fetchDetailsPromise, fetchTransactionsPromise])
         setIsFetching(false)
     }
 
