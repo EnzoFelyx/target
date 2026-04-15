@@ -4,7 +4,7 @@ import { Progress } from "@/components/Progress";
 import { Transaction, TransctionProps } from "@/components/Transaction";
 import { colors } from "@/theme/colors";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { Alert, View } from "react-native";
+import { Alert, StatusBar, View } from "react-native";
 
 import { Button } from "@/components/Button";
 import { Loading } from "@/components/Loading";
@@ -59,14 +59,14 @@ export default function InProgress() {
             setTransactions(response.map((item) => ({
                 id: String(item.id),
                 value: numberToCurrency(item.amount),
-                date: dayjs(item.created_at).format("DD/MM/YYYY [ás] HH:mm"),
+                date: dayjs(item.created_at).format("DD/MM/YYYY [às] HH:mm"),
                 description: item.observation,
                 type: item.amount < 0 ? TransactionTypes.OUTPUT : TransactionTypes.INPUT
             }))
             )
 
         } catch (error) {
-            Alert.alert("Error", "Não foi possível carregar as transações")
+            Alert.alert("Erro", "Não foi possível carregar as transações")
             console.log(error)
         }
     }
@@ -92,7 +92,7 @@ export default function InProgress() {
             fetchData()
             Alert.alert("Sucesso", "Transação removida com sucesso")
         } catch (error) {
-            Alert.alert("Error", "Não foi possível remover a transação.")
+            Alert.alert("Erro", "Não foi possível remover a transação.")
             console.log(error)
         }
     }
@@ -109,7 +109,7 @@ export default function InProgress() {
 
     return (
         <View style={{ flex: 1, backgroundColor: colors.white, padding: 24, gap: 32, }}>
-
+            <StatusBar barStyle={'dark-content'} />
             <PageHeader
                 title={details.name}
                 rightButton={{ icon: "edit", onPress: () => router.navigate(`/target?id=${params.id}`) }}
@@ -121,10 +121,10 @@ export default function InProgress() {
                 title="Transações"
                 data={transactions}
                 renderItem={({ item }) => <Transaction data={item} onRemove={() => handleTransactionRemove(item.id)} />}
-                emptyMessage="Nenhuma transação. Toque em nova transação para guardar seu primeiro dinheiro aqui."
+                emptyMessage='Nenhuma transação. Toque em "Nova transação" para guardar o primeiro valor.'
             />
 
-            <Button title="Nova Transação" onPress={() => router.navigate(`/transaction/${params.id}`)} />
+            <Button title="Nova transação" onPress={() => router.navigate(`/transaction/${params.id}`)} />
 
         </View>
     )

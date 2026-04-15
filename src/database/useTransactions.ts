@@ -15,6 +15,11 @@ export type TransactionResponseProps = {
     updated_at: Date
 }
 
+export type SummaryProps = {
+    input: number
+    output: number
+}
+
 export function useTransactions() {
 
     const database = useSQLiteContext()
@@ -46,9 +51,19 @@ export function useTransactions() {
         await database.runAsync("DELETE FROM transactions WHERE id = ?", id)
     }
 
+    function summary(){
+        return database.getFirstAsync<SummaryProps>(`
+            SELECT 
+            COALESCE(SUM(CASE WHEN amount > 0 THEN transactions.amount ELSE 0 END), 0) AS input,
+            COALESCE(SUM(CASE WHEN amount < 0 THEN transactions.amount ELSE 0 END), 0) AS output
+            FROM transactions
+            `)
+    }
+
     return {
         createTransaction,
         listByTargetId,
-        removeTargetId
+        removeTargetId,
+        summary
     }
 }

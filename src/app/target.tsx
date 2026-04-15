@@ -6,7 +6,7 @@ import { useTargetDatabase } from "@/database/useTargetDatabase";
 import { colors } from "@/theme/colors";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, View } from "react-native";
+import { Alert, StatusBar, View } from "react-native";
 
 export default function Target() {
 
@@ -24,7 +24,7 @@ export default function Target() {
 
     function handleSave() {
         if (!name.trim() || amount === null || amount <= 0) {
-            return Alert.alert("Atenção", "Preencha nome e o valor precisar ser maior que zero.");
+            return Alert.alert("Atenção", "Preencha o nome e informe um valor maior que zero.");
         }
 
         setIsProcessing(true);
@@ -63,7 +63,7 @@ export default function Target() {
                 name,
                 amount: amount || 0,
             });
-            Alert.alert("Sucesso!", "Meta atualizada com sucesso!", [
+            Alert.alert("Sucesso", "Meta atualizada com sucesso!", [
                 {
                     text: "OK",
                     onPress: () => router.back()
@@ -106,7 +106,7 @@ export default function Target() {
                 { text: "Ok", onPress: () => router.replace("/") }
             ])
         } catch (error) {
-            Alert.alert("Error", "Não foi possível remover a meta.")
+            Alert.alert("Erro", "Não foi possível remover a meta.")
             console.log(error)
         }
     }
@@ -119,7 +119,7 @@ export default function Target() {
 
     return (
         <View style={{ flex: 1, padding: 24, backgroundColor: colors.white }}>
-
+            <StatusBar barStyle={'dark-content'} />
             <PageHeader
                 title='Meta'
                 subtitle='Economize para alcançar sua meta financeira'

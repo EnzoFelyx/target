@@ -26,7 +26,7 @@ export default function Transaction() {
     async function handleCreate() {
         try {
             if (amount <= 0) {
-                Alert.alert("Atenção!", "Preencha o valor. A transação deve ser maior que zero.")
+                Alert.alert("Atenção", "Preencha o valor. A transação deve ser maior que zero.")
             }
             setIsCreating(true)
             await createTransaction({
@@ -42,7 +42,7 @@ export default function Transaction() {
             ])
 
         } catch (error) {
-            Alert.alert("Error", "Não foi possível salvar a transação")
+            Alert.alert("Erro", "Não foi possível salvar a transação")
             console.log(error)
         } finally {
             setIsCreating(false)
@@ -53,7 +53,7 @@ export default function Transaction() {
         <View style={{ flex: 1, backgroundColor: colors.white, padding: 24 }}>
             <PageHeader
                 title="Nova transação"
-                subtitle="A cada valor guardado você fica mais próximo da sua meta. Se esforce para guardar e evitar retirar"
+                subtitle="A cada valor guardado você fica mais próximo da sua meta. Esforce-se para guardar e evite retirar."
             />
 
             <View style={{ marginTop: 32, gap: 24 }}>

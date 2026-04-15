@@ -1,24 +1,28 @@
 import { Button } from '@/components/Button';
-import { HomeHeader } from '@/components/HomeHeader';
+import { HomeHeader, HomeHeaderProps } from '@/components/HomeHeader';
 import { List } from '@/components/List';
 import { Loading } from '@/components/Loading';
 import { Target, TargetProps } from '@/components/Target';
 import { useTargetDatabase } from '@/database/useTargetDatabase';
+import { useTransactions } from '@/database/useTransactions';
 import { numberToCurrency } from '@/utils/numberToCurrency';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { Alert, StatusBar, View } from 'react-native';
 
-const summary = {
-    total: "R$ 2.680,50",
-    input: { label: "Entradas", value: "R$ 6,184.70" },
-    output: { label: "Saídas", value: "-R$ 858.13" }
-}
-
 export default function Index() {
 
     const [isFetching, setIsFetching] = useState(true)
     const [targets, setTargets] = useState<TargetProps[]>([])
+
+    const [summaryDetails, setSummaryDetails] = useState<HomeHeaderProps>({
+        total: numberToCurrency(0),
+        input: { label: "Entradas", value: numberToCurrency(0) },
+        output: { label: "Saídas", value: numberToCurrency(0) },
+    })
+
+
+    const { summary } = useTransactions()
 
     const { listBySavedValue } = useTargetDatabase()
 
@@ -41,11 +45,41 @@ export default function Index() {
         }
     }
 
+    async function fetchSummary(): Promise<HomeHeaderProps> {
+        try {
+            const response = await summary()
+            const input = response?.input ?? 0
+            const output = response?.output ?? 0
+
+            return {
+                total: numberToCurrency(input + output),
+                input: {
+                    label: "Entradas",
+                    value: numberToCurrency(input)
+                },
+                output: {
+                    label: "Saídas",
+                    value: numberToCurrency(output)
+                }
+            }
+        } catch (error) {
+            Alert.alert("Erro", "Não foi possível carregar o resumo")
+            console.log(error)
+            return {
+                total: numberToCurrency(0),
+                input: { label: "Entradas", value: numberToCurrency(0) },
+                output: { label: "Saídas", value: numberToCurrency(0) },
+            }
+        }
+    }
+
     async function fetchData() {
         const targetDatePromise = fetchTargets()
-        const [targetData] = await Promise.all([targetDatePromise])
+        const dataSummaryPromise = fetchSummary()
+        const [targetData, dataSummary] = await Promise.all([targetDatePromise, dataSummaryPromise])
 
         setTargets(targetData)
+        setSummaryDetails(dataSummary)
         setIsFetching(false)
     }
 
@@ -62,14 +96,14 @@ export default function Index() {
     return (
         <View style={{ flex: 1 }}>
             <StatusBar barStyle={'light-content'} />
-            <HomeHeader data={summary} />
+            <HomeHeader data={summaryDetails} />
 
             <List
                 title='Metas'
                 data={targets}
                 keyExtractor={(item) => item.id}
                 renderItem={({ item }) => <Target data={item} onPress={() => router.navigate(`/in-progress/${item.id}`)} />}
-                emptyMessage="Nenhuma meta. Toque em uma nova meta para criar"
+                emptyMessage='Nenhuma meta cadastrada. Toque em "Nova meta" para criar.'
                 containerStyle={{ paddingHorizontal: 24 }}
             />
 
