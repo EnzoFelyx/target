@@ -82,7 +82,6 @@ src/
 
 ## Limites conhecidos
 
-- O formulário avisa quando o valor é zero, mas salva a transação mesmo assim.
 - Não há testes automáticos.
 
 ## Créditos

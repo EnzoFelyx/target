@@ -82,7 +82,6 @@ src/
 
 ## Known limits
 
-- The form warns when the amount is zero, but still saves the transaction.
 - There are no automated tests.
 
 ## Credits

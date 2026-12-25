@@ -26,7 +26,7 @@ export default function Transaction() {
     async function handleCreate() {
         try {
             if (amount <= 0) {
-                Alert.alert("Atenção", "Preencha o valor. A transação deve ser maior que zero.")
+                return Alert.alert("Atenção", "Preencha o valor. A transação deve ser maior que zero.")
             }
             setIsCreating(true)
             await createTransaction({
