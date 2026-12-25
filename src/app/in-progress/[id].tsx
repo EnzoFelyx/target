@@ -10,9 +10,9 @@ import { Button } from "@/components/Button";
 import { Loading } from "@/components/Loading";
 import { useTargetDatabase } from "@/database/useTargetDatabase";
 import { useTransactions } from "@/database/useTransactions";
+import { formatDateTime } from "@/utils/formatDateTime";
 import { numberToCurrency } from "@/utils/numberToCurrency";
 import { TransactionTypes } from "@/utils/TransactionTypes";
-import dayjs from "dayjs";
 import { useCallback, useState } from "react";
 
 export default function InProgress() {
@@ -59,7 +59,7 @@ export default function InProgress() {
             setTransactions(response.map((item) => ({
                 id: String(item.id),
                 value: numberToCurrency(item.amount),
-                date: dayjs(item.created_at).format("DD/MM/YYYY [às] HH:mm"),
+                date: formatDateTime(item.created_at),
                 description: item.observation,
                 type: item.amount < 0 ? TransactionTypes.OUTPUT : TransactionTypes.INPUT
             }))

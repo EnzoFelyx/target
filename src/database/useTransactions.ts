@@ -11,8 +11,8 @@ export type TransactionResponseProps = {
     target_id: number
     amount: number
     observation: string
-    created_at: Date
-    updated_at: Date
+    created_at: string
+    updated_at: string
 }
 
 export type SummaryProps = {

@@ -82,8 +82,6 @@ src/
 
 ## Known limits
 
-- Transaction times are shown in UTC, not in the device's time zone.
-- The form warns when the amount is zero, but still saves the transaction.
 - There are no automated tests.
 
 ## Credits

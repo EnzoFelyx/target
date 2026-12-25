@@ -82,8 +82,6 @@ src/
 
 ## Limites conhecidos
 
-- O horário das transações aparece em UTC, e não no fuso do aparelho.
-- O formulário avisa quando o valor é zero, mas salva a transação mesmo assim.
 - Não há testes automáticos.
 
 ## Créditos
