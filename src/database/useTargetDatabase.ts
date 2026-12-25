@@ -27,7 +27,7 @@ export function useTargetDatabase() {
     async function createTarget(data: TargetCreateProps) {
         const statement = await database.prepareAsync("INSERT INTO targets (name, amount) VALUES ($name, $amount)");
 
-        statement.executeAsync({
+        await statement.executeAsync({
             $name: data.name,
             $amount: data.amount,
         });
@@ -73,7 +73,7 @@ export function useTargetDatabase() {
             WHERE id = $id
         `)
 
-        statement.executeAsync({
+        await statement.executeAsync({
             $id: data.id,
             $name: data.name,
             $amount: data.amount,
