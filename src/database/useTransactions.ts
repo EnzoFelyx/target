@@ -31,7 +31,7 @@ export function useTransactions() {
             VALUES
             ($target_id, $amount, $observation)
             `)
-        statement.executeAsync({
+        await statement.executeAsync({
             $target_id: data.target_id,
             $amount: data.amount,
             $observation: data.observation ?? null
